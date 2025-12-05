@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calendario SAN - Diciembre 2025 (Asturias)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* --- Estilos Generales --- */
+        :root {
+            --bg-color: #eef2f5; 
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --header-bg: #34495e; 
+            --header-text: #ecf0f1;
+            
+            /* Colores de eventos */
+            --accent-theory: #3498db;    /* Azul más vibrante */
+            --accent-practice: #f1c40f;  /* Amarillo */
+            --accent-comp: #2ecc71;      /* Verde */
+            --accent-holiday: #e74c3c;   /* Rojo Festivo */
+            
+            /* Colores de fondo de celdas */
+            --weekend-bg: #e0e0e0;       /* Gris Niebla (Neutro para Sábados) */
+            --weekend-text: #636e72;     /* Texto gris oscuro para contraste */
+            
+            --border-radius: 16px;
+            --shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+            box-sizing: border-box;
+        }
+
+        .calendar-container {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            max-width: 1100px;
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* --- Cabecera --- */
+        header {
+            background: linear-gradient(135deg, #2c3e50, #4b6584);
+            color: var(--header-text);
+            padding: 30px 35px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header-title h1 { margin: 0; font-size: 2rem; font-weight: 900; letter-spacing: -0.5px; }
+        .header-title h2 { margin: 5px 0 0; font-weight: 300; font-size: 1.2rem; opacity: 0.9; }
+        .year-badge {
+            background: rgba(255,255,255,0.15);
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        /* --- Grid --- */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            border-top: 1px solid #eee;
+        }
+
+        .day-name {
+            background-color: #fff;
+            color: #7f8c8d;
+            font-weight: 800;
+            text-align: center;
+            padding: 20px 5px;
+            text-transform: uppercase;
+            font-size: 0.8rem;
+            letter-spacing: 1.5px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Sábados: Usamos el mismo gris neutro en la cabecera */
+        .day-name:nth-child(6) { color: var(--weekend-text); background-color: #ececec; } 
+        /* Domingos: Rojo */
+        .day-name:nth-child(7) { color: var(--accent-holiday); background-color: #fff5f5; } 
+
+        .day-cell {
+            background-color: white;
+            min-height: 150px;
+            padding: 12px;
+            position: relative;
+            border-right: 1px solid #f0f0f0;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* Hover general */
+        .day-cell:not(.empty-cell):not(.holiday-cell):not(.sunday):not(.weekend):hover {
+            background-color: #fdfdfd;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.02);
+            z-index: 1;
+        }
+
+        /* --- ESTILOS ESPECIALES DE CELDAS --- */
+
+        /* 1. SÁBADOS (Neutro Gris) - IMPORTANTE: Se aplica si NO es holiday-cell */
+        .day-cell.weekend:not(.holiday-cell) {
+            background-color: var(--weekend-bg);
+            border: none;
+        }
+        
+        /* 2. FESTIVOS Y DOMINGOS (Recuadro Rojo Completo) */
+        /* Nota: .holiday-cell tiene precedencia sobre .weekend en el CSS por especificidad/orden */
+        .day-cell.holiday-cell,
+        .day-cell.sunday {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            border: none;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /* 3. Vacaciones Navideñas (Rayas) - Excluyendo festivos, domingos y sábados */
+        .day-cell.vacation-day:not(.holiday-cell):not(.sunday):not(.weekend) {
+            background: repeating-linear-gradient(
+                45deg,
+                #ffffff,
+                #ffffff 10px,
+                #f9f0f0 10px, 
+                #f9f0f0 20px
+            );
+        }
+        
+        /* Icono nieve solo en vacaciones lectivas (opcional, si quieres quitarlo en sábados borra :not(.weekend)) */
+        .day-cell.vacation-day:not(.holiday-cell):not(.sunday)::after {
+            content: "❄️"; 
+            position: absolute; bottom: 8px; right: 8px;
+            opacity: 0.2; font-size: 1.8rem; pointer-events: none;
+        }
+
+        /* --- NÚMEROS --- */
+        .day-number {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: #bdc3c7;
+            margin-bottom: 8px;
+            align-self: flex-end;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Números en días normales lectivos */
+        .day-cell:not(.weekend):not(.sunday):not(.holiday-cell):not(.empty-cell) .day-number {
+            color: #34495e;
+        }
+
+        /* Números en SÁBADOS (Gris oscuro para leerse sobre fondo gris) */
+        .day-cell.weekend:not(.holiday-cell) .day-number {
+            color: var(--weekend-text);
+        }
+
+        /* NÚMEROS EN FESTIVOS Y DOMINGOS (Blanco) */
+        .day-cell.holiday-cell .day-number,
+        .day-cell.sunday .day-number {
+            color: white;
+            font-weight: 900;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            font-size: 1.4rem;
+        }
+
+        .empty-cell { background-color: #fcfcfc; border: none; }
+
+        /* --- EVENTOS --- */
+        .event {
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
+            line-height: 1.3;
+            margin-bottom: 3px;
+            word-wrap: break-word;
+            border-left: 3px solid rgba(0,0,0,0.2);
+        }
+
+        .event:hover {
+            transform: translateY(-2px) scale(1.01);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.12);
+            z-index: 5;
+        }
+
+        /* Colores Específicos */
+        .theory { background-color: var(--accent-theory); }
+        .practice { background-color: var(--accent-practice); color: #2c3e50; }
+        .comp { background-color: var(--accent-comp); }
+        .vacation-note { background-color: #27ae60; color: white; border-radius: 20px; text-align: center; border:none; padding: 4px 10px; font-size: 0.7rem; width: fit-content; align-self: center; margin-top: 10px;}
+
+        /* Estilo especial para etiqueta DENTRO de un día festivo/domingo (Fondo Rojo) */
+        .day-cell.holiday-cell .event.holiday,
+        .day-cell.sunday .event.holiday {
+            background-color: rgba(255,255,255,0.95);
+            color: var(--accent-holiday);
+            border-left: 4px solid #fff;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        /* Leyenda */
+        .legend {
+            display: flex; justify-content: center; gap: 25px; padding: 30px;
+            background-color: #fff; border-top: 1px solid #eee; flex-wrap: wrap;
+        }
+        .legend-item { display: flex; align-items: center; font-size: 0.9rem; color: #555; font-weight: 600; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; margin-right: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+        /* --- Modal --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none; justify-content: center; align-items: center;
+            z-index: 1000; backdrop-filter: blur(4px); opacity: 0; transition: opacity 0.3s;
+        }
+        .modal {
+            background: white; padding: 35px; border-radius: 20px;
+            max-width: 450px; width: 85%; box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+        }
+        .modal.active { transform: scale(1); }
+        .modal-overlay.active { display: flex; opacity: 1; }
+        .modal-title { margin: 0 0 5px 0; font-size: 1.5rem; color: #2c3e50; font-weight: 800;}
+        .modal-date { color: #e74c3c; font-size: 0.95rem; font-weight: 600; text-transform: uppercase; margin-bottom: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 10px; display: inline-block;}
+        .modal-body { line-height: 1.6; color: #555; font-size: 1.05rem; }
+        .close-btn { position: absolute; top: 20px; right: 20px; background: #f0f2f5; border: none; width: 35px; height: 35px; border-radius: 50%; font-size: 1.2rem; cursor: pointer; color: #7f8c8d; display: flex; align-items: center; justify-content: center; transition: background 0.2s;}
+        .close-btn:hover { background: #e74c3c; color: white; }
+
+        /* --- RESPONSIVE --- */
+        @media (max-width: 768px) {
+            .calendar-container { margin: 0; border-radius: 0; box-shadow: none; border: none; }
+            body { padding: 0; background: white; }
+            header { padding: 20px; flex-direction: column; gap: 10px; text-align: center; }
+            .year-badge { font-size: 1rem; padding: 5px 15px; }
+
+            .day-name { display: none; } 
+            .calendar-grid { display: flex; flex-direction: column; border: none; }
+            
+            .day-cell { 
+                min-height: auto; 
+                border-bottom: 1px solid #f0f0f0; 
+                display: grid; 
+                grid-template-columns: 60px 1fr;
+                gap: 15px; 
+                padding: 20px; 
+            }
+            
+            /* Ajuste del número en móvil */
+            .day-number {
+                grid-column: 1; grid-row: 1 / 10;
+                align-self: center; justify-self: center;
+                display: flex; flex-direction: column; align-items: center; justify-content: center;
+                margin: 0; font-size: 1.5rem; color: #2c3e50;
+                width: 100%;
+            }
+            
+            .day-number::after { 
+                content: attr(data-weekday); display: block; 
+                font-size: 0.6rem; font-weight: 700; text-transform: uppercase; 
+                margin-top: 5px; color: #95a5a6;
+            }
+
+            /* Ajustes específicos para FESTIVOS Y DOMINGOS en móvil */
+            .day-cell.holiday-cell,
+            .day-cell.sunday {
+                background: linear-gradient(90deg, #e74c3c, #c0392b);
+            }
+
+            /* SÁBADOS en móvil */
+            .day-cell.weekend:not(.holiday-cell) {
+                background: var(--weekend-bg);
+            }
+            
+            .day-cell.holiday-cell .day-number,
+            .day-cell.sunday .day-number { 
+                color: white; 
+                text-shadow: none; 
+            }
+            
+            .day-cell.holiday-cell .day-number::after,
+            .day-cell.sunday .day-number::after { 
+                color: rgba(255,255,255,0.7); 
+            }
+
+            .event { grid-column: 2; margin-bottom: 8px; font-size: 0.85rem; padding: 10px;}
+            
+            .empty-cell { display: none; } 
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calendar-container">
+        <header>
+            <div class="header-title">
+                <h1>Calendario SAN</h1>
+                <h2>Diciembre 2025</h2>
+            </div>
+            <div class="year-badge">2025</div>
+        </header>
+
+        <div class="calendar-grid" id="calendar">
+            <!-- Headers Desktop -->
+            <div class="day-name">Lun</div>
+            <div class="day-name">Mar</div>
+            <div class="day-name">Mié</div>
+            <div class="day-name">Jue</div>
+            <div class="day-name">Vie</div>
+            <div class="day-name">Sáb</div>
+            <div class="day-name">Dom</div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item"><span class="dot" style="background: var(--accent-theory)"></span> Teoría (Azul)</div>
+            <div class="legend-item"><span class="dot" style="background: var(--accent-practice)"></span> Práctica (Amarillo)</div>
+            <div class="legend-item"><span class="dot" style="background: var(--accent-comp)"></span> Compensación (Verde)</div>
+            <div class="legend-item"><span class="dot" style="background: var(--accent-holiday)"></span> Festivo (Rojo)</div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <h3 class="modal-title" id="modalTitle"></h3>
+            <div class="modal-date" id="modalDate"></div>
+            <div class="modal-body" id="modalDesc"></div>
+        </div>
+    </div>
+
+    <script>
+        const events = {
+            4:  [{ title: "Compensación Prácticas", type: "comp", desc: "Día de compensación de horas prácticas." }],
+            6:  [{ title: "Día de la Constitución", type: "holiday", desc: "Festivo Nacional." }],
+            8:  [{ title: "Inmaculada Concepción", type: "holiday", desc: "Festivo Nacional." }],
+            10: [
+                { title: "Prueba Teórica (16:50h - 17:45h)", type: "theory", desc: "Examen Teórico. Aula FM1. Hora: 16:50h a 17:45h." },
+                { title: "Compensación Prácticas", type: "comp", desc: "Día de compensación." }
+            ],
+            11: [{ title: "Compensación Prácticas", type: "comp", desc: "Jueves 11. Día de compensación." }],
+            18: [{ title: "Prueba Práctica (18:15h - 21h)", type: "practice", desc: "Examen Práctico en Taller de soldadura. Hora: 18:15h a 21:00h. Imprescindible acudir con ropa adecuada para soldadura y EPIs." }],
+            25: [{ title: "Natividad del Señor", type: "holiday", desc: "Navidad. Festivo Nacional." }]
+        };
+
+        const vacationStart = 22;
+        const vacationEnd = 31;
+        const holidayDays = [6, 8, 25]; // Días que deben tener la celda ROJA completa
+
+        const calendarGrid = document.getElementById('calendar');
+        const totalDays = 31;
+        const startDayOfWeek = 0; // Lunes
+        const weekDays = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+
+        // Rellenar vacíos iniciales
+        for (let i = 0; i < startDayOfWeek; i++) {
+            const emptyCell = document.createElement('div');
+            emptyCell.classList.add('day-cell', 'empty-cell');
+            calendarGrid.appendChild(emptyCell);
+        }
+
+        let currentWeekDay = startDayOfWeek;
+
+        for (let day = 1; day <= totalDays; day++) {
+            const cell = document.createElement('div');
+            cell.classList.add('day-cell');
+            
+            // Fines de semana
+            if (currentWeekDay === 5) cell.classList.add('weekend');
+            if (currentWeekDay === 6) cell.classList.add('sunday');
+
+            // Vacaciones (rango)
+            if (day >= vacationStart && day <= vacationEnd) {
+                cell.classList.add('vacation-day');
+            }
+
+            // FESTIVOS (Celda Roja Completa)
+            if (holidayDays.includes(day)) {
+                cell.classList.add('holiday-cell');
+            }
+
+            const dayNum = document.createElement('div');
+            dayNum.classList.add('day-number');
+            dayNum.textContent = day;
+            dayNum.setAttribute('data-weekday', weekDays[currentWeekDay]);
+            cell.appendChild(dayNum);
+
+            if (events[day]) {
+                events[day].forEach(evt => {
+                    const eventDiv = document.createElement('div');
+                    eventDiv.classList.add('event', evt.type);
+                    eventDiv.textContent = evt.title;
+                    eventDiv.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        openModal(evt.title, `${day} de Diciembre, 2025`, evt.desc);
+                    });
+                    cell.appendChild(eventDiv);
+                });
+            } else if (day >= vacationStart && day <= vacationEnd && !holidayDays.includes(day) && currentWeekDay < 5) {
+                // Solo añadir nota de vacaciones si no es festivo rojo ni finde
+                const vacDiv = document.createElement('div');
+                vacDiv.classList.add('vacation-note');
+                vacDiv.textContent = "Vacaciones 🎄";
+                cell.appendChild(vacDiv);
+            }
+
+            calendarGrid.appendChild(cell);
+
+            currentWeekDay++;
+            if (currentWeekDay > 6) currentWeekDay = 0;
+        }
+
+        // Modal Logic
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalDate = document.getElementById('modalDate');
+        const modalDesc = document.getElementById('modalDesc');
+
+        function openModal(title, date, desc) {
+            modalTitle.textContent = title;
+            modalDate.textContent = date;
+            modalDesc.textContent = desc;
+            modalOverlay.classList.add('active');
+            setTimeout(() => document.querySelector('.modal').classList.add('active'), 10);
+        }
+
+        function closeModal() {
+            document.querySelector('.modal').classList.remove('active');
+            setTimeout(() => modalOverlay.classList.remove('active'), 300);
+        }
+
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) closeModal();
+        });
+    </script>
+</body>
+</html>
